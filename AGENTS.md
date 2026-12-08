@@ -18,7 +18,7 @@ The plugin adds:
 ## Minimum platform requirements
 
 - WordPress: 6.0+
-- PHP: 8.0+
+- PHP: 8.3+
 - Node: current LTS-compatible version
 - Build system: npm + webpack through `@wordpress/scripts`
 
@@ -425,7 +425,7 @@ Include:
 - valid plugin header
 - `readme.txt`
 - `Requires at least: 6.0`
-- `Requires PHP: 8.0`
+- `Requires PHP: 8.3`
 - GPL-compatible license declaration
 - no CDN assets
 - no tracking

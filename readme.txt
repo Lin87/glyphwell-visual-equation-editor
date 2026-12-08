@@ -2,9 +2,9 @@
 Contributors: eslin87
 Tags: equation, math, latex, mathml, katex
 Requires at least: 6.0
-Tested up to: 7.1
-Requires PHP: 8.0
-Stable tag: 1.0.1
+Tested up to: 7.2
+Requires PHP: 8.3
+Stable tag: 1.0.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,15 @@ Glyphwell renders every equation from its stored LaTeX using the locally bundled
 2. Inline equation popover with WYSIWYG editing.
 
 == Changelog ==
+
+= 1.0.2 =
+* Security: Equation MathML sizing, spacing, and color settings are now checked everywhere in a block, including in malformed or nested equation markup that previously skipped the check.
+* Security: MathML script level settings are now checked so they can't be used to enlarge text beyond its normal size.
+* Security: If equation markup cannot be checked, it is now shown as plain text instead of being displayed unchecked.
+* Fixed: Removed a possible PHP warning on pages with no posts to display.
+* Fixed: The Equation menu item is now highlighted when an inline equation is selected.
+* Updated: Requires PHP 8.3 or later.
+* Updated: Compatibility with WordPress 7.2 and PHP 8.6.
 
 = 1.0.1 =
 * Fixed: Equations on published pages now render with the bundled KaTeX engine as intended, instead of falling back to the browser's built-in math display.
