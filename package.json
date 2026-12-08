@@ -1,6 +1,6 @@
 {
 	"name": "glyphwell-visual-equation-editor",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "A WordPress equation editor block and inline equation formatter.",
 	"author": "Ethan Lin",
 	"license": "GPL-2.0-or-later",
@@ -34,5 +34,10 @@
 		"@wordpress/scripts": "^37.3.0",
 		"gettext-extractor": "^4.0.6",
 		"postcss": "^8.5.34"
+	},
+	"overrides": {
+		"micromark-extension-math": {
+			"katex": "$katex"
+		}
 	}
 }

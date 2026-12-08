@@ -196,6 +196,10 @@ function glyphwell_is_safe_mathml_attribute_value( string $name, string $value )
 		case 'linebreak':
 			return in_array( $value, array( 'auto', 'newline', 'nobreak', 'goodbreak', 'badbreak' ), true );
 
+		case 'scriptlevel':
+			// Negative levels enlarge text and compound when nested.
+			return 1 === preg_match( '/^\+?[0-2]$/', $value );
+
 		case 'mathbackground':
 		case 'mathcolor':
 			return 1 === preg_match( '/^(#[0-9a-f]{3,8}|[a-z]+)$/i', $value );
@@ -205,25 +209,63 @@ function glyphwell_is_safe_mathml_attribute_value( string $name, string $value )
 }
 
 /**
+ * Drops MathML attributes whose values fail
+ * glyphwell_is_safe_mathml_attribute_value() from every MathML start tag.
+ *
+ * @param string $markup HTML or MathML markup.
+ * @return string|null Filtered markup, or null when a regex fails.
+ */
+function glyphwell_filter_mathml_attribute_values( string $markup ): ?string {
+	$tag_names = implode(
+		'|',
+		array_map(
+			static fn( string $name ): string => preg_quote( $name, '#' ),
+			array_keys( glyphwell_allowed_mathml_tags() )
+		)
+	);
+
+	$failed = false;
+
+	$filtered = preg_replace_callback(
+		'#<(?:' . $tag_names . ')(?=[\s/>])(?:[^>"\']|"[^"]*"|\'[^\']*\')*>#i',
+		static function ( array $tag ) use ( &$failed ): string {
+			// Each match consumes a whole attribute, so text inside a quoted
+			// value (such as the LaTeX source) is never read as an attribute.
+			$filtered_tag = preg_replace_callback(
+				'#\s*([a-z-]+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s"\'>]+))?#i',
+				static function ( array $attr ): string {
+					if ( ! isset( $attr[2] ) ) {
+						return $attr[0];
+					}
+
+					$value = in_array( $attr[2][0], array( '"', "'" ), true ) ? substr( $attr[2], 1, -1 ) : $attr[2];
+
+					return glyphwell_is_safe_mathml_attribute_value( strtolower( $attr[1] ), $value ) ? $attr[0] : '';
+				},
+				$tag[0]
+			);
+
+			if ( null === $filtered_tag ) {
+				$failed = true;
+				return '';
+			}
+
+			return $filtered_tag;
+		},
+		$markup
+	);
+
+	return $failed ? null : $filtered;
+}
+
+/**
  * Sanitizes MathML before output.
  *
  * @param string $mathml MathML markup.
  * @return string Sanitized MathML markup.
  */
 function glyphwell_sanitize_mathml( string $mathml ): string {
-	$mathml = wp_kses( $mathml, glyphwell_allowed_mathml_tags() );
-
-	$sanitized = preg_replace_callback(
-		'#<[a-z][^>]*>#i',
-		static fn( array $tag ): string => (string) preg_replace_callback(
-			'#\s([a-z-]+)=("[^"]*"|\'[^\']*\')#i',
-			static fn( array $attr ): string => glyphwell_is_safe_mathml_attribute_value( strtolower( $attr[1] ), substr( $attr[2], 1, -1 ) ) ? $attr[0] : '',
-			$tag[0]
-		),
-		$mathml
-	);
-
-	return $sanitized ?? '';
+	return glyphwell_filter_mathml_attribute_values( wp_kses( $mathml, glyphwell_allowed_mathml_tags() ) ) ?? '';
 }
 
 /**
@@ -256,7 +298,12 @@ function glyphwell_sanitize_equation_markup( string $content ): string {
 		$content
 	);
 
-	return $sanitized ?? $content;
+	// An unclosed or nested `<math>` can leave MathML outside the matched equations.
+	if ( null !== $sanitized ) {
+		$sanitized = glyphwell_filter_mathml_attribute_values( $sanitized );
+	}
+
+	return $sanitized ?? esc_html( wp_strip_all_tags( $content ) );
 }
 
 /**

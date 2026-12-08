@@ -74,11 +74,11 @@ function glyphwell_maybe_enqueue_katex_assets(): void {
 	// KaTeX is the sole renderer, so the assets are needed wherever equation
 	// markup appears. Without a main query there is no post content to inspect,
 	// so there is nothing to enqueue.
-	if ( ! is_a( $GLOBALS['wp_query'] ?? null, 'WP_Query' ) ) {
+	if ( ! ( ( $GLOBALS['wp_query'] ?? null ) instanceof WP_Query ) ) {
 		return;
 	}
 
-	foreach ( $GLOBALS['wp_query']->posts as $post ) {
+	foreach ( (array) $GLOBALS['wp_query']->posts as $post ) {
 		if ( ! isset( $post->post_content ) || ! is_string( $post->post_content ) ) {
 			continue;
 		}

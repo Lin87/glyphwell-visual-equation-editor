@@ -14,7 +14,7 @@ import 'mathlive/static.css';
 import './editor.scss';
 import './style.scss';
 
-import { Icon, math } from '@wordpress/icons';
+import { math } from '@wordpress/icons';
 
 registerBlockType( metadata.name, {
 	icon: math,
