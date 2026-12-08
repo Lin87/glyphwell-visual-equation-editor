@@ -73,6 +73,7 @@ Glyphwell renders every equation from its stored LaTeX using the locally bundled
 * Security: MathML script level settings are now checked so they can't be used to enlarge text beyond its normal size.
 * Security: If equation markup cannot be checked, it is now shown as plain text instead of being displayed unchecked.
 * Fixed: Removed a possible PHP warning on pages with no posts to display.
+* Fixed: The Equation menu item is now highlighted when an inline equation is selected.
 * Updated: Requires PHP 8.3 or later.
 * Updated: Compatibility with WordPress 7.2 and PHP 8.6.
 

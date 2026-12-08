@@ -110,7 +110,7 @@ function InlineEquationEdit( { contentRef, value, onChange } ) {
 		<>
 			<RichTextToolbarButton
 				icon={ math }
-				isPressed={ Boolean( selectedEquation ) }
+				isActive={ Boolean( selectedEquation ) }
 				label={ __( 'Equation', 'glyphwell' ) }
 				onClick={ openPopover }
 				title={ __( 'Equation', 'glyphwell' ) }
