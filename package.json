@@ -27,12 +27,12 @@
 	},
 	"dependencies": {
 		"katex": "^0.19.1",
-		"mathlive": "^0.111.1"
+		"mathlive": "^0.111.4"
 	},
 	"devDependencies": {
-		"@wordpress/icons": "^19.0.0",
-		"@wordpress/scripts": "^37.0.0",
+		"@wordpress/icons": "^21.1.0",
+		"@wordpress/scripts": "^37.3.0",
 		"gettext-extractor": "^4.0.6",
-		"postcss": "^8.5.31"
+		"postcss": "^8.5.34"
 	}
 }
